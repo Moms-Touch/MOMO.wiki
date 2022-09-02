@@ -1,0 +1,1 @@
+FSCalendar를 걷어내는 방법, 걷어내는 중 Trouble shooting
