@@ -69,6 +69,8 @@ enum GetApi: APIable {
 }
 ```
 case에 맞게 APIable에 선언된 변수의 구현이 필요하다.
+
+
 **ContentType**
 ```swift
 var contentType: ContentType {
@@ -80,6 +82,8 @@ var contentType: ContentType {
     }
   }
 ```
+
+
 **EncodingType**
 ```swift
 var encodingType: EncodingType {
@@ -93,12 +97,16 @@ var encodingType: EncodingType {
     }
   }
 ```
+
+
 **requestType**
 ```swift
  var requestType: RequestType {
     return .get
   }
 ```
+
+
 **URL**
 ```swift
 var url: String {
@@ -112,6 +120,8 @@ var url: String {
   }
 }
 ```
+
+
 **param**
 ```swift
 var param: [String : String?]? {
@@ -125,6 +135,8 @@ var param: [String : String?]? {
     }
   }
 ```
+
+
 **header**
 ```swift
 var header: [String : String]? {
