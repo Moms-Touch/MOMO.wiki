@@ -4,8 +4,8 @@ FSCalendar를 걷어낸 이유는 FSCalendar로 디자인을 맞추는 것이 �
 ## 달력화면
 ![달력](https://user-images.githubusercontent.com/69891604/188078943-39ba70cf-c07a-4977-8962-039f8ad2cb05.png)
 
-## 달력을 만드는 로직
-달력을 만들때, Raywenderlich의 달력만들기 코드를 참고해서 만들었다.
+## `CalendarUseCase`
+달력에 필요한 로직은 `CalendarUseCase` 객체에 존재한다. 달력을 만들때, Raywenderlich의 달력만들기 코드를 참고해서 만들었다.
 ### 현재 달의 메타데이터를 구하기
 현재 달의 메타데이터의 구성은 다음과 같다. 메타데이터를 활용해서 달력을 만들 수 있다. 첫째 날이 무슨 요일인지 확인하는 이유는 달력의 경우 해당 달의 첫째 날 앞에 전 달의 날짜를 붙여주기 때문이다.
 * 현재 달의 총 날짜 `Int`
@@ -90,4 +90,57 @@ return self.repository.readEmotions(from: days.first!.date, to: days.last!.date)
         return newDays
       }
       .share()
+```
+
+**해당 함수의 전체코드는 다음과 같다**
+```swift
+ func generateDaysInMonth(for baseDate: Date) -> Observable<[Day]> {
+    
+    guard let metadata = try? monthMetadata(for: baseDate) else {
+      fatalError("\(baseDate)가 애러를 발생시킴")
+    }
+    
+    let numberOfDaysInMonth = metadata.numberOfDays
+    let offSetInInitialRow = metadata.firstDayWeekday
+    let firstDayOfMonth = metadata.firstDay
+
+    //만약에 month가 sunday부터 시작을 하지 않는 이상, 전달의 days가 앞에 붙게 된다. 이를 해결하기위해서 range를 만드는데,
+    // 예를 들어, Friday에서부터 시작하면, offsetInInitailRow가 추가의 5일을 부텨줄것이다. 그리고 map을 사용해서 [Day]로 range를 변경해준다
+    
+    var days: [Day] = (1..<(numberOfDaysInMonth + offSetInInitialRow))
+      .map { day in
+        let isWithinDisplayedMonth = day >= offSetInInitialRow
+        
+        // 달의 첫날과의 거리를 찾는다. 음수가 나오면 현재달에 없다는 것 이때는 -을 붙인다.
+        let dayOffset = isWithinDisplayedMonth ? day - offSetInInitialRow : -(offSetInInitialRow - day)
+        
+        return generatedDay(offsetBy: dayOffset, for: firstDayOfMonth, isWithinDisplayedMonth: isWithinDisplayedMonth)
+      }
+      
+    days += generateStartOfNextMonth(using: firstDayOfMonth)
+  
+    // days는 기본Emotion은 .unknown임, readEmotion을 통해서 기간동안의 date를 가져오고, 이를 통해서 기본 days에 date를 비교한뒤에 변경한다.
+    return self.repository.readEmotions(from: days.first!.date, to: days.last!.date)
+      .map { arr  -> [Day] in
+        var newDays = days
+        arr.forEach { (date, mood) in
+          if let index = newDays.firstIndex(where: { $0.date == date}) {
+            newDays[index].mood = mood
+          }
+        }
+        return newDays
+      }
+      .share()
+
+  }
+```
+
+### `prototol CalendarUseCase`
+Calendar를 보여줘야하는 View에는 Calendar의 로직이 필요하다. 그래서 해당 ViewModel에서 CalendarUsecase 객체를 주입받고 있어야한다. 
+`numberOfWeeksInBaseDate` 의 존재 이유는 ViewModel이 객체를 주입받고, ViewModel은 `numberOfWeeksInBaseDate`를 ViewController에 데이터바인딩 할 것이다. 이는 후에 달력이 4주인지 5주인지를 파악해서 달력컬렉션뷰의 높이를 판단할 수 있게 만든다.
+```swift
+protocol CalendarUseCase {
+  func generateDaysInMonth(for baseDate: Date) -> Observable<[Day]>
+  var numberOfWeeksInBaseDate: Int { get }
+}
 ```
