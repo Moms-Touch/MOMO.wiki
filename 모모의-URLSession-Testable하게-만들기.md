@@ -17,7 +17,7 @@ protocol URLSessionTaskProtocol: AnyObject {
 }
 ```
 
-### session protocol 채택하기
+### Session protocol 채택하기
 URLSession이 URLSessionProtocol을 채택하도록 하고, URLSessionTask가 URLSessionTaskProtocol을 채택하도록 한다.
 ```swift
 extension URLSessionTask: URLSessionTaskProtocol { }
