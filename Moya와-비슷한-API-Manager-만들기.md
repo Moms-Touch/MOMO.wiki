@@ -1,6 +1,8 @@
 ## What is Moya
 Moya의 아이디어는 아래의 그림으로 해결된다.
 <img width="644" alt="스크린샷 2022-09-02 오후 5 44 53" src="https://user-images.githubusercontent.com/69891604/188101116-1b229688-080e-4396-8a60-4f718a7334c3.png">
+
+
 Moya는 URLSession을 추상화한 AlamoFire을 다시 추상화한 프레임워크로 Network Layer를 탬플릿화해서 재사용성을 높히고, 개발자가 request, response에 신경쓰도록 한다.
 
 ## MOMO의 네트워크 레이어
