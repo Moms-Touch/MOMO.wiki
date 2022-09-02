@@ -1,0 +1,1 @@
+모모의 기존 아키텍처는 MVC 패턴이다. MVP 출시를 마치고, Rxswift + Clean Architecture를 도입하기로 했다. 또한 ViewModel과 View 사이의 데이터 바인딩은 Input, Output 패턴을 활용하도록 했다. 
