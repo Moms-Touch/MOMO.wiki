@@ -135,7 +135,7 @@ return self.repository.readEmotions(from: days.first!.date, to: days.last!.date)
   }
 ```
 
-### `prototol CalendarUseCase`
+### `protocol CalendarUseCase`
 Calendar를 보여줘야하는 View에는 Calendar의 로직이 필요하다. 그래서 해당 ViewModel에서 CalendarUsecase 객체를 주입받고 있어야한다. 
 `numberOfWeeksInBaseDate` 의 존재 이유는 ViewModel이 객체를 주입받고, ViewModel은 `numberOfWeeksInBaseDate`를 ViewController에 데이터바인딩 할 것이다. 이는 후에 달력이 4주인지 5주인지를 파악해서 달력컬렉션뷰의 높이를 판단할 수 있게 만든다.
 ```swift
