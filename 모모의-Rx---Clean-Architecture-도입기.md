@@ -34,4 +34,4 @@ private func getPolicyData(category: String, page: Int) {
 ```
 
 ## Clean Architecture + Input&Output 패턴 도입
-하지만 이러한 코드를 옮겨도, MVVM이 방대해지는 문제가 발생했다. 특히 하나의 View에서 여러 네트워크 통신을 하는 부분에서는 크게 발생했다. 그렇기에, 네트워크 통신, 데이터 정제, ViewModel, View가 레이어로 나눠져있는 Clean Architecture를 사용하기로 했다. 또한 Viewmodel에서 View로 데이터 바인딩하는 방식으로는 Input & Output 패턴을 사용하도록 했다.
+하지만 이러한 코드를 옮겨도, MVVM이 방대해지는 문제가 발생했다. 특히 하나의 View에서 여러 네트워크 통신을 하는 부분에서는 크게 발생했다. 그렇기에, 네트워크 통신, 데이터 정제, ViewModel, View가 레이어로 나눠져있는 Clean Architecture를 사용하기로 했다. 또한 Viewmodel에서 View로 데이터 바인딩하는 방식으로는 Input & Output 패턴을 사용하도록 했다. 그리고 서로의 비동기 데이터 바인딩이 편리하도록, RxSwift를 사용하기로 했다.
