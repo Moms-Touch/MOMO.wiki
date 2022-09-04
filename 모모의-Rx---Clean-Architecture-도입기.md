@@ -1,1 +1,37 @@
-모모의 기존 아키텍처는 MVC 패턴이다. MVP 출시를 마치고, Rxswift + Clean Architecture를 도입하기로 했다. 또한 ViewModel과 View 사이의 데이터 바인딩은 Input, Output 패턴을 활용하도록 했다. 
+## MOMO의 기존 아키텍처, MVC
+모모의 기존 아키텍처는 MVC 패턴이다. MVC의 장점으로 생각해본다면, 아무래도 가장 흔히 아는 아키텍처라는 것이다. 그래서 누군가 와도 MVC 아키텍처를 보면 바로 어떤 기능이 어디 있겠구니 라는 생각을 대강 할 수 있다. 그만큼 단순한 패턴인 것 같다. 하지만, 기능이 많아질수록, 어떤 기능이 대강 있다는 것을 판단하는 것이 도움이 되지 않았다. 개발을 하면서, ViewController에 코드가 500줄이 넘어가면서, 뷰와 로직을 나눠야한다는 필요성이 생겼다. 물론, 앱 내에서 특정 기능들은 Service나 Manager 객체로 나눠두긴 했다. 실제로 MARK로 단위를 나눠두더라도, 하나의 Viewcontroller에서 기능 수정을 할 때, Ctrl + F 가 많이 쓰였다.
+
+## MVVM의 도입
+모모의 처음으로 변경은 MVC에서 MVVM으로 변경하는 것이었다. MVVM으로 변경하면서, View 관련 코드과 그렇지 않는 코드를 분리하는 작업을 진행했다. 아래의 작업은 PolicyMainViewController 내부에 있는 네트워크 통신하는 코드이다. 이러한 View와 관련 없는 코드를 새로운 곳으로 옮기는 작업을 진행했다. 사실 하나의 뷰에서 networking 작업이 여럿 있을경우, 아래와 같은 코드들이 하나의 ViewController에 담기게 된다. 따라서 이러한 코드를 ViewModel로 옮기고, 데이터가 ViewModel에서 View로 바인딩 되었을때, 해당 데이터에 맞춰서 UI를 변경하도록 한다.
+```swift
+private func getPolicyData(category: String, page: Int) {
+    let category = category.components(separatedBy: " ").last!
+    guard let token = UserManager.shared.token else {return}
+    var location: String? = locationTextField.text
+    if locationTextField.text == "전국" { // 전국이면 전체를 다 빼준다.
+        location = nil
+    }
+    networkManager.request(apiModel: GetApi.policyGet(token: token, keyword: searchField.text, location: location, category: Filter.getCase(korean: category), page: page)) { (result) in
+      switch result {
+      case .success(let data):
+        let parsingManager = ParsingManager()
+        parsingManager.judgeGenericResponse(data: data, model: [PolicyData].self) { [weak self] (body) in
+          guard let self = self else {return}
+          DispatchQueue.main.async {
+             // 중략 (대략적으로 tableView변경 코드)
+          }
+        }
+      case .failure(let error):
+        DispatchQueue.main.async { [weak self] in
+          if error as! NetworkError == NetworkError.failResponse {
+            // 중략 (오류가 발생했을때의 UI 변경코드)
+        }
+      }
+    }
+  }
+}
+
+```
+
+## Clean Architecture + Input&Output 패턴 도입
+하지만 이러한 코드를 옮겨도, MVVM이 방대해지는 문제가 발생했다. 특히 하나의 View에서 여러 네트워크 통신을 하는 부분에서는 크게 발생했다. 그렇기에, 네트워크 통신, 데이터 정제, ViewModel, View가 레이어로 나눠져있는 Clean Architecture를 사용하기로 했다. 또한 Viewmodel에서 View로 데이터 바인딩하는 방식으로는 Input & Output 패턴을 사용하도록 했다.
