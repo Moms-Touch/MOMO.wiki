@@ -35,3 +35,29 @@ private func getPolicyData(category: String, page: Int) {
 
 ## Clean Architecture + Input&Output 패턴 도입
 하지만 이러한 코드를 옮겨도, MVVM이 방대해지는 문제가 발생했다. 특히 하나의 View에서 여러 네트워크 통신을 하는 부분에서는 크게 발생했다. 그렇기에, 네트워크 통신, 데이터 정제, ViewModel, View가 레이어로 나눠져있는 Clean Architecture를 사용하기로 했다. 또한 Viewmodel에서 View로 데이터 바인딩하는 방식으로는 Input & Output 패턴을 사용하도록 했다. 그리고 서로의 비동기 데이터 바인딩이 편리하도록, RxSwift를 사용하기로 했다.
+
+### Input&Output Pattern
+Input&Output 패턴은 View와 ViewModel 사이의 data binding 하는 패턴 중 하나이다. 이 패턴을 적용한 이유는 **협업**을 위해서였다. MVVM 아키텍처를 고수하는 다양한 앱, 코드는 굉장히 많았고, 그에 대해서 어떻게 기준을 잡아야지 코드의 일관성을 유지할까?를 생각하던 중, Input&Output 패턴은 유용했다. MVVM의 간단한 메커니즘은 View에서 Viewmodel에 데이터를 요청하면 ViewModel에서는 View로 해당 데이터를 바인딩한다. 
+
+**CalendarViewModel.swift의 Input&Output**
+```swift
+// MARK: - Input
+  struct Input {
+    var didSelectCell: AnyObserver<(IndexPath, Day)>
+  }
+  
+  var input: Input
+  
+  // MARK: - Output
+  struct Output {
+    var days: Driver<[Day]>
+    var numberOfWeeksInBaseDate: Driver<Int>
+    var closeView: Driver<Void>
+    var calendarHeaderViewModel: CalendarHeaderViewModel
+    var diaryInputOptionViewModel: Driver<DiaryInputOptionViewModel>
+    var readDiaryViewModel: Driver<ReadDiaryViewModel>
+    var toastMessage: Driver<String>
+  }
+  
+  var output: Output
+```
