@@ -61,3 +61,29 @@ Input&Output 패턴은 View와 ViewModel 사이의 data binding 하는 패턴 �
   
   var output: Output
 ```
+
+### Repository Pattern 적용하기
+[리포지토리 패턴은 데이터의 추상화를 제공하여, 어플리케이션이 추상화된 인터페이스로 작업할 수 있게 해준다.](https://github.com/Moms-Touch/MVVM_STUDY/blob/main/Document/Repository%20Pattern.md)
+리포지토리 패턴을 사용하면서, 데이터의 출처와 관계없이 동일한 인터페이스로 데이터를 사용할 수 있게 해주는데, 이 패턴의 장점은 ViewModel, 만약 Clean Architecture 라면 Usecase가 리포지토리 객체를 주입받을때의 데이터 형이 `protocol`이기 때문에, viewModel이나 Usecase에서 구현체를 확인할 수 없다. 이를 활용해서 Testable하게 코드를 작성할 수 있게 된다. RecommendReposity 프로토콜을 채택하면서, 필수 메소드를 구현한다.
+
+```swift
+class MomoRecommendRepository: RecommendRepository {
+  
+  //MARK: - Private properties
+  private let remoteAPI: RecommendRemoteAPI
+  private let userSessionDataStore: UserSessionDataStore
+  
+  //MARK: - init
+  init(remoteAPI: RecommendRemoteAPI, userSessionDataStore: UserSessionDataStore) {
+    self.remoteAPI = remoteAPI
+    self.userSessionDataStore = userSessionDataStore
+  }
+
+}
+```
+사용하는 객체에서는 프로토콜로 변수형을 쓴다.
+```swift
+private let repository: RecommendRepository
+```
+이렇게 하면서, RecommendRepository을 채택한 Test객체를 활용하여, test를 할 수 있다.
+
