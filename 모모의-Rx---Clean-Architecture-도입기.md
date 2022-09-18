@@ -87,6 +87,6 @@ private let repository: RecommendRepository
 ```
 이렇게 하면서, RecommendRepository을 채택한 Test객체를 활용하여, test를 할 수 있다.
 
-###Clean Architecture 도입 시작
+### Clean Architecture 도입 시작
 클린아키텍처의 적용은 현재진행중이지만, 클린아키텍처를 적용하면서 만났던 문제점, 트러블 슈팅은 현재 정리중에 있다.
 1. [Usecase를 어떻게 해야하지?](https://github.com/pastapeter/iOS-TIL/blob/master/CleanArchitecture/CleanArchitecture_part1.md)
